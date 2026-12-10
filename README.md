@@ -88,8 +88,9 @@ A typo (no digits in the phone, invalid username or e-mail) stops `npm run build
 ## Events
 
 Announcements live in **`data/events.json`**. Only upcoming events are shown, closest first; with 2+ events the
-section becomes a slider. An event disappears the day after its `date` (Kyiv time) — automatically, even without a
-redeploy — and when there are no upcoming events the section and its menu link are hidden.
+section becomes a slider. The day after its `date` (Kyiv time) an event moves to «Колишні події» (a toggle under the
+announcements, newest first) — automatically, even without a redeploy. With no upcoming events the menu link is hidden
+and the section shows only the past ones; with no events at all it is hidden too.
 
 ```json
 {

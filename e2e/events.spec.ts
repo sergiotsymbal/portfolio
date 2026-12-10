@@ -1,4 +1,4 @@
-import { eventStartIso, events, formatEventDate, kyivToday, upcomingEvents, type EventItem } from "../data/events";
+import { eventStartIso, events, formatEventDate, kyivToday, pastEvents, upcomingEvents, type EventItem } from "../data/events";
 import { expect, test } from "./fixtures";
 
 const ev = (date: string, title = date, time?: string): EventItem => ({ title, date, time, city: "Київ", venue: "V", description: ["d"] });
@@ -10,6 +10,11 @@ test.describe("event logic (unit)", () => {
     const list = [ev("2026-12-01"), ev("2026-11-10"), ev("2026-11-13", "late", "21:00"), ev("2026-11-13", "early", "18:00")];
     expect(upcomingEvents(list, "2026-11-13").map((e) => e.title)).toEqual(["early", "late", "2026-12-01"]);
     expect(upcomingEvents(list, "2026-12-02")).toEqual([]);
+  });
+
+  test("past: only days before today, most recent first", () => {
+    const list = [ev("2026-11-10"), ev("2026-11-13"), ev("2026-11-12", "late", "21:00"), ev("2026-11-12", "early", "18:00")];
+    expect(pastEvents(list, "2026-11-13").map((e) => e.title)).toEqual(["late", "early", "2026-11-10"]);
   });
 
   test("Kyiv date and UTC offsets", () => {
@@ -43,13 +48,21 @@ test("before the event: it's announced, with the menu link", async ({ page }, in
   expect(ld[0]).toMatchObject({ "@type": "Event", name: first.title });
 });
 
-test("after the last event: section and menu link disappear without a redeploy", async ({ page }) => {
+test("after the last event: menu link disappears, past events stay behind «Колишні події»", async ({ page }) => {
   const last = upcomingEvents(events, "0000-01-01").at(-1);
   test.skip(!last, "no events in events.json");
   const dayAfter = new Date(Date.parse(last!.date) + 86_400_000).toISOString().slice(0, 10);
   await openOn(page, dayAfter);
-  await expect(page.locator("#tasting-event")).toHaveCount(0);
+  const section = page.locator("#tasting-event");
+  await expect(section).toContainText("Нових подій поки немає");
   await expect(page.locator("#navbar").getByRole("link", { name: /Анонс події|Найближча/ })).toHaveCount(0);
+
+  await section.getByRole("button", { name: "Колишні події" }).click();
+  const list = section.locator("#past-events");
+  await expect(list.locator("article").first()).toContainText(last!.title);
+  await expect(list).toContainText("Подія відбулась");
+  await section.getByRole("button", { name: "Згорнути колишні події" }).click();
+  await expect(list).toHaveCount(0);
 });
 
 test("several upcoming events: slider, closest first", async ({ page }) => {

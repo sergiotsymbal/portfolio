@@ -1,9 +1,10 @@
 import EventsSection from "@/components/events/EventsSection";
 import { eventStartIso, events, kyivToday, upcomingEvents } from "@/data/events";
 
-/** Event announcements from data/events.json — upcoming only, closest first. */
+/** Event announcements from data/events.json — upcoming ones, closest first, plus a list of past ones. */
 export default function TastingEvent() {
-  const atBuild = upcomingEvents(events, kyivToday());
+  const buildToday = kyivToday();
+  const atBuild = upcomingEvents(events, buildToday);
 
   // Structured data so search engines can show the events (past ones are ignored by them anyway).
   const jsonLd = atBuild.map((e) => ({
@@ -27,7 +28,7 @@ export default function TastingEvent() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       )}
-      <EventsSection all={events} atBuild={atBuild} />
+      <EventsSection all={events} buildToday={buildToday} />
     </>
   );
 }

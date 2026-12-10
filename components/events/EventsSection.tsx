@@ -1,30 +1,38 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { upcomingEvents, type EventItem } from "@/data/events";
+import { pastEvents, upcomingEvents, type EventItem } from "@/data/events";
 import { useKyivToday } from "@/lib/useKyivToday";
 import EventCard from "./EventCard";
+import PastEvents from "./PastEvents";
 
 const SWIPE_PX = 40;
 const badgeFor = (i: number) => (i === 0 ? "Анонс події • Найближча подія" : "Анонс події • Наступна подія");
 
-type Props = { all: EventItem[]; atBuild: EventItem[] };
+/** `buildToday`: Kyiv date at build time, used until the browser checks today's date. */
+type Props = { all: EventItem[]; buildToday: string };
 
-/** Upcoming events, closest first: one card, or a slider when there are several. Hidden when there are none. */
-export default function EventsSection({ all, atBuild }: Props) {
-  const today = useKyivToday();
-  const list = today ? upcomingEvents(all, today) : atBuild;
+/**
+ * Upcoming events, closest first: one card, or a slider when there are several. Below them, a «Колишні події»
+ * toggle with the past ones. Hidden when there are no events at all.
+ */
+export default function EventsSection({ all, buildToday }: Props) {
+  const today = useKyivToday() ?? buildToday;
+  const list = upcomingEvents(all, today);
+  const past = pastEvents(all, today);
   const [index, setIndex] = useState(0);
   const pointerStart = useRef<number | null>(null);
 
-  if (list.length === 0) return null;
+  if (list.length === 0 && past.length === 0) return null;
   const current = Math.min(index, list.length - 1);
   const go = (i: number) => setIndex(Math.max(0, Math.min(list.length - 1, i)));
 
   return (
     <section id="tasting-event" className="py-28 relative overflow-hidden border-b border-gold/20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-6 reveal-element">
-        {list.length === 1 ? (
+        {list.length === 0 ? (
+          <p className="text-center text-neutral-400 text-sm font-light">Нових подій поки немає — слідкуйте за анонсами.</p>
+        ) : list.length === 1 ? (
           <EventCard event={list[0]} badge={badgeFor(0)} />
         ) : (
           <div role="region" aria-roledescription="carousel" aria-label="Анонси подій">
@@ -96,6 +104,7 @@ export default function EventsSection({ all, atBuild }: Props) {
             </div>
           </div>
         )}
+        {past.length > 0 && <PastEvents events={past} />}
       </div>
     </section>
   );
