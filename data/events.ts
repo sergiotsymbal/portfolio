@@ -90,3 +90,27 @@ export function eventStartIso(e: Pick<EventItem, "date" | "time">): string {
     ?.value.replace("GMT", "") || "+02:00";
   return `${local}${offset}`;
 }
+
+/** "Add to Google Calendar" link. Kyiv time; 2 hours long, or all-day when there's no `time`. */
+export function googleCalendarUrl(e: EventItem): string {
+  const ymd = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
+  let dates: string;
+  if (e.time) {
+    const start = new Date(`${e.date}T${e.time}:00Z`);
+    const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+    const stamp = (d: Date) => `${ymd(d)}T${d.toISOString().slice(11, 16).replace(":", "")}00`;
+    dates = `${stamp(start)}/${stamp(end)}`;
+  } else {
+    const start = new Date(`${e.date}T00:00:00Z`);
+    dates = `${ymd(start)}/${ymd(new Date(start.getTime() + 24 * 60 * 60 * 1000))}`;
+  }
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: e.title,
+    dates,
+    ctz: "Europe/Kyiv",
+    details: e.description.join("\n\n"),
+    location: `${e.venue}, ${e.city}`,
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
+}

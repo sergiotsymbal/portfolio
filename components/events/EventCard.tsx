@@ -1,4 +1,4 @@
-import { formatEventDate, type EventItem } from "@/data/events";
+import { formatEventDate, googleCalendarUrl, type EventItem } from "@/data/events";
 import BookButton from "../booking/BookButton";
 
 const ctaClass =
@@ -62,6 +62,17 @@ export default function EventCard({ event, badge }: { event: EventItem; badge: s
             </BookButton>
           )}
           {event.note && <span className="block text-[10px] text-neutral-400 mt-2 font-light">{event.note}</span>}
+          <div>
+            <a
+              href={googleCalendarUrl(event)}
+              target="_blank"
+              rel="noopener nofollow"
+              className="inline-flex items-center gap-2 mt-4 px-5 py-2 gaudi-organic-radius-2 border border-gold/40 text-gold text-[11px] font-bold uppercase tracking-widest hover:border-gold hover:bg-gold/10 transition whitespace-nowrap"
+            >
+              <i className="fa-regular fa-calendar-plus"></i>
+              Додати в Google Календар
+            </a>
+          </div>
         </div>
       </div>
     </div>
