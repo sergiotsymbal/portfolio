@@ -18,6 +18,7 @@ export type EventItem = {
   ticketUrl?: string;
   /** Set when events.json has `"ticketUrl": "#"` or `""`: tickets not on sale yet, the button is disabled. */
   ticketsSoon?: boolean;
+  /** Button text when there is a ticket link or booking (not while tickets are awaited). */
   ticketLabel?: string;
   /** Small text under the button, e.g. "Кількість місць обмежена". */
   note?: string;

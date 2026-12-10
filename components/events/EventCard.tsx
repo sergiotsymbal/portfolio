@@ -53,7 +53,7 @@ export default function EventCard({ event, badge }: { event: EventItem; badge: s
             </a>
           ) : event.ticketsSoon ? (
             <button type="button" disabled className={`${ctaClass} opacity-50 cursor-not-allowed`}>
-              {event.ticketLabel ?? "Квитки незабаром"}
+              Очікуємо квитки
             </button>
           ) : (
             <BookButton service={`Подія: ${event.title}, ${formatEventDate(event)}`} className={ctaClass}>
